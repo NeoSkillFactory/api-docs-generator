@@ -1,0 +1,22 @@
+{
+  "name": "api-docs-generator",
+  "version": "1.0.0",
+  "description": "Generates interactive API documentation with multi-language code snippets and live mock endpoints from OpenAPI specs",
+  "main": "scripts/generate.sh",
+  "scripts": {
+    "generate": "bash scripts/generate.sh",
+    "mock": "bash scripts/mock-server.sh",
+    "test": "bash test/run-tests.sh"
+  },
+  "keywords": [
+    "openapi",
+    "swagger",
+    "api-documentation",
+    "code-snippets",
+    "mock-server",
+    "interactive-docs",
+    "openclaw"
+  ],
+  "license": "MIT",
+  "author": "NeoSkillFactory"
+}

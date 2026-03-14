@@ -1,0 +1,235 @@
+openapi: "3.0.3"
+info:
+  title: Petstore API
+  version: "1.0.0"
+  description: A sample API for managing pets in a pet store.
+servers:
+  - url: https://petstore.example.com/v1
+    description: Production server
+tags:
+  - name: pets
+    description: Pet operations
+  - name: store
+    description: Store operations
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  schemas:
+    Pet:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: integer
+          description: Unique pet identifier
+          example: 1
+        name:
+          type: string
+          description: Name of the pet
+          example: Buddy
+        tag:
+          type: string
+          description: Optional tag
+          example: dog
+        status:
+          type: string
+          enum:
+            - available
+            - pending
+            - sold
+          description: Pet status in the store
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+        message:
+          type: string
+security:
+  - bearerAuth: []
+paths:
+  /pets:
+    get:
+      operationId: listPets
+      summary: List all pets
+      description: Returns a list of all pets in the store with optional filtering.
+      tags:
+        - pets
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+          example: 10
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - available
+              - pending
+              - sold
+          example: available
+      responses:
+        "200":
+          description: A list of pets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pet'
+              example:
+                - id: 1
+                  name: Buddy
+                  tag: dog
+                  status: available
+                - id: 2
+                  name: Whiskers
+                  tag: cat
+                  status: available
+    post:
+      operationId: createPet
+      summary: Create a pet
+      description: Add a new pet to the store.
+      tags:
+        - pets
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pet'
+            example:
+              name: Buddy
+              tag: dog
+              status: available
+      responses:
+        "201":
+          description: Pet created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+              example:
+                id: 3
+                name: Buddy
+                tag: dog
+                status: available
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /pets/{petId}:
+    get:
+      operationId: getPet
+      summary: Get a pet by ID
+      description: Returns a single pet by its ID.
+      tags:
+        - pets
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: A single pet
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+              example:
+                id: 1
+                name: Buddy
+                tag: dog
+                status: available
+        "404":
+          description: Pet not found
+    put:
+      operationId: updatePet
+      summary: Update a pet
+      tags:
+        - pets
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pet'
+            example:
+              name: Buddy Updated
+              tag: dog
+              status: sold
+      responses:
+        "200":
+          description: Pet updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+    delete:
+      operationId: deletePet
+      summary: Delete a pet
+      tags:
+        - pets
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "204":
+          description: Pet deleted
+  /store/inventory:
+    get:
+      operationId: getInventory
+      summary: Get store inventory
+      description: Returns the current inventory counts by status.
+      tags:
+        - store
+      responses:
+        "200":
+          description: Inventory counts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  available:
+                    type: integer
+                    example: 10
+                  pending:
+                    type: integer
+                    example: 3
+                  sold:
+                    type: integer
+                    example: 7

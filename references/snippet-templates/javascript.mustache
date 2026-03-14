@@ -1,0 +1,8 @@
+const response = await fetch("{{url}}", {
+  method: "{{method}}"{{#has_headers}},
+  headers: {{headers_json}}{{/has_headers}}{{#has_body}},
+  body: JSON.stringify({{body}}){{/has_body}}
+});
+
+const data = await response.json();
+console.log(data);

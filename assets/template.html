@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{TITLE}} - API Documentation</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1 class="api-title">{{TITLE}}</h1>
+                <span class="api-version">v{{VERSION}}</span>
+            </div>
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="Search endpoints..." oninput="filterEndpoints()">
+            </div>
+            {{AUTH}}
+            {{NAV}}
+        </aside>
+        <main class="content">
+            <div class="content-header">
+                <p class="api-description">{{DESCRIPTION}}</p>
+                <p class="base-url">Base URL: <code>{{BASE_URL}}</code></p>
+            </div>
+            {{CONTENT}}
+        </main>
+    </div>
+    <script>var SEARCH_INDEX = {{SEARCH_INDEX}};</script>
+    <script src="interactive.js"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+curl -X {{method}} '{{url}}'{{#headers}} \
+  -H '{{name}}: {{value}}'{{/headers}}{{#has_body}} \
+  -d '{{body_oneline}}'{{/has_body}}

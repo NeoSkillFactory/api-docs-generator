@@ -1,0 +1,14 @@
+{
+  "name": "api-docs-generator",
+  "version": "1.0.0",
+  "description": "Generates interactive API documentation with multi-language code snippets and live mock endpoints from OpenAPI specs",
+  "author": "NeoSkillFactory",
+  "license": "MIT",
+  "emoji": "📘",
+  "tags": ["openapi", "swagger", "api-docs", "documentation", "mock-server", "code-snippets"],
+  "requires": {
+    "bins": ["python3", "node", "npx", "bash"],
+    "python": ["pyyaml", "jsonschema", "chevron"],
+    "node": ["@stoplight/prism-cli"]
+  }
+}
