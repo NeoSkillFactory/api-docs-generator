@@ -50,6 +50,19 @@ else
     fail "parse-spec.py exited with error"
 fi
 
+# Parse a compact real-world OpenAPI 3.1 fixture with API key auth.
+XQUIK_IR=$(mktemp)
+if python3 "$SKILL_DIR/scripts/parse-spec.py" "$SCRIPT_DIR/fixtures/xquik.yaml" --output "$XQUIK_IR" 2>&1; then
+    if python3 -c "import json; ir=json.load(open('$XQUIK_IR')); assert ir['info']['title'] == 'Xquik API'; assert ir['endpoints'][0]['operationId'] == 'searchTweets'; assert ir['endpoints'][0]['auth'] == ['apiKey']; assert ir['auth'][0]['name'] == 'x-api-key'" 2>&1; then
+        pass "parsed Xquik OpenAPI 3.1 search fixture with api key auth"
+    else
+        fail "Xquik fixture IR did not match expected endpoint and auth"
+    fi
+else
+    fail "parse-spec.py failed on Xquik fixture"
+fi
+rm -f "$XQUIK_IR"
+
 # --- Test 2: generate-snippets.py ---
 echo ""
 echo "[2] generate-snippets.py"
@@ -81,7 +94,7 @@ fi
 
 # --- Test 3: Full pipeline (multi-file output) ---
 echo ""
-echo "[3] Full pipeline — multi-file output"
+echo "[3] Full pipeline - multi-file output"
 MULTI_OUT=$(mktemp -d)
 trap 'rm -f "$IR_OUT" "$SNIPPETS_OUT"; rm -rf "$MULTI_OUT"' EXIT
 if bash "$SKILL_DIR/scripts/generate.sh" "$FIXTURE" --output "$MULTI_OUT" 2>&1; then
@@ -117,7 +130,7 @@ fi
 
 # --- Test 4: Full pipeline (single-file output) ---
 echo ""
-echo "[4] Full pipeline — single-file output"
+echo "[4] Full pipeline - single-file output"
 SINGLE_OUT=$(mktemp -d)
 trap 'rm -f "$IR_OUT" "$SNIPPETS_OUT"; rm -rf "$MULTI_OUT" "$SINGLE_OUT"' EXIT
 if bash "$SKILL_DIR/scripts/generate.sh" "$FIXTURE" --output "$SINGLE_OUT" --single-file 2>&1; then
@@ -167,7 +180,7 @@ fi
 # --- Test 6: Malformed spec handling ---
 echo ""
 echo "[6] Edge cases"
-MALFORMED=$(mktemp --suffix=.yaml)
+MALFORMED=$(mktemp "${TMPDIR:-/tmp}/api-docs-malformed.XXXXXX.yaml")
 echo "not_valid: true" > "$MALFORMED"
 trap 'rm -f "$IR_OUT" "$SNIPPETS_OUT" "$MALFORMED"; rm -rf "$MULTI_OUT" "$SINGLE_OUT"' EXIT
 if python3 "$SKILL_DIR/scripts/parse-spec.py" "$MALFORMED" 2>/dev/null; then
