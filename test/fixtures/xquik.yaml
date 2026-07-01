@@ -1,0 +1,76 @@
+openapi: "3.1.0"
+info:
+  title: Xquik API
+  version: "1.0"
+  description: Public REST API fixture for social search examples.
+servers:
+  - url: https://xquik.com
+    description: Production server
+tags:
+  - name: Tweets
+    description: Tweet search operations
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: x-api-key
+  schemas:
+    SearchTweetsResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tweet"
+        nextCursor:
+          type: string
+          example: cursor-2
+    Tweet:
+      type: object
+      required:
+        - id
+        - text
+      properties:
+        id:
+          type: string
+          example: "1900000000000000000"
+        text:
+          type: string
+          example: OpenAPI fixtures keep examples realistic.
+        authorUsername:
+          type: string
+          example: xquik
+security:
+  - apiKey: []
+paths:
+  /api/v1/x/tweets/search:
+    get:
+      operationId: searchTweets
+      summary: Search Tweets
+      description: Search public posts by query.
+      tags:
+        - Tweets
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+          example: openapi
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+          example: 20
+      responses:
+        "200":
+          description: Search results.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchTweetsResponse"
